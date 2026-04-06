@@ -70,6 +70,12 @@ hv_clone (SV * ref, SV * target, HV* hseen, int depth)
   while ((next = hv_iternext (self)))
     {
       SV *key = hv_iterkeysv (next);
+
+      /* key might be backed by a shared HEK, which has its own
+       * UTF8 flag separate to the one on the SV. Check for this
+       * form of COW and undo it if present. */
+      SV_CHECK_THINKFIRST(key);
+
       TRACEME(("clone item %s\n", SvPV_nolen(key) ));
       _sv_string_to_bytes(key);
       hv_store_ent (clone, key, 
